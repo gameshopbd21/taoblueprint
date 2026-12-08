@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaoBlueprint — Bittensor Subnet Mechanism Studio</title>
+<style>
+:root{--bg:#070b14;--panel:#0e1626;--panel2:#111d33;--line:#22345a;--text:#eaf1ff;--muted:#9db1d6;--accent:#5eead4;--accent2:#818cf8;--warn:#fbbf24;--bad:#fb7185;--good:#34d399}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1e2a5a 0,transparent 60%),var(--bg);color:var(--text)}
+header{padding:28px 32px 10px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:end}
+h1{margin:0;font-size:34px;letter-spacing:-.5px}h1 span{color:var(--accent)}
+.sub{color:var(--muted);max-width:760px;line-height:1.5;margin-top:8px}
+.badge{border:1px solid var(--line);background:var(--panel);padding:10px 14px;border-radius:999px;color:var(--muted);font-size:13px}
+main{display:grid;grid-template-columns:380px 1fr;gap:18px;padding:20px 32px 36px}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.card h2{margin:0 0 6px;font-size:18px}.hint{color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;font-size:13px;color:var(--muted);margin:16px 0 6px}
+input,select,textarea{width:100%;background:#0a1222;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit}
+input[type=range]{padding:0;accent-color:var(--accent)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.val{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}
+button{background:var(--accent);color:#04201a;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}
+button.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+button:hover{filter:brightness(1.08)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{background:#0a1222;border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{font-size:24px;display:block}.stat span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.bar{height:8px;background:#16233f;border-radius:99px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.flag{padding:10px 12px;border-radius:10px;margin:8px 0;font-size:14px;line-height:1.45}
+.flag.warn{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4)}
+.flag.good{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4)}
+.flag.bad{background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.4)}
+canvas{width:100%;height:220px;background:#0a1222;border:1px solid var(--line);border-radius:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+footer{color:var(--muted);padding:0 32px 28px;font-size:13px;line-height:1.6}
+code{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Tao<span>Blueprint</span></h1>
+    <p class="sub">Design a Bittensor subnet incentive mechanism in plain English, stress-test it against lazy, copycat, and outlier behavior, then export a builder-ready blueprint — before you spend anything on chain.</p>
+  </div>
+  <div class="badge">HackQuest · Developer Tools &amp; Infrastructure · No wallet needed</div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Describe the subnet</h2>
+    <p class="hint">Start from a digital commodity. TaoBlueprint turns it into miner tasks, validator scoring, and emission logic.</p>
+    <label>Subnet name</label>
+    <input id="name" value="ProofCheck">
+    <label>Digital commodity miners produce</label>
+    <select id="commodity">
+      <option value="grounded answers with cited sources">Grounded answers with cited sources</option>
+      <option value="fast, accurate model inference">Fast, accurate model inference</option>
+      <option value="verified data labeling">Verified data labeling</option>
+      <option value="calibrated probability forecasts">Calibrated probability forecasts</option>
+      <option value="GPU compute with proof of work done">GPU compute with proof of work done</option>
+    </select>
+    <label>Who pays for this commodity?</label>
+    <input id="buyer" value="AI apps that need answers they can trust">
+
+    <h2 style="margin-top:26px">2. Tune validator scoring</h2>
+    <p class="hint">Weights are normalized automatically. A healthy mechanism never rewards one trait alone.</p>
+    <div id="sliders"></div>
+
+    <label>Simulation tempos</label>
+    <input id="tempos" type="number" min="1" max="200" value="24">
+    <label>Emission per tempo (TAO-equivalent)</label>
+    <input id="emission" type="number" min="0" step="0.1" value="10">
+    <label>Validator disagreement (0–1)</label>
+    <input id="disagreement" type="number" min="0" max="1" step="0.05" value="0.25">
+
+    <div class="actions">
+      <button id="run">Run simulation</button>
+      <button class="secondary" id="shuffle">New miner field</button>
+    </div>
+    <div class="actions">
+      <button class="secondary" id="exportJson">Export blueprint JSON</button>
+      <button class="secondary" id="exportMd">Export pitch Markdown</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="grid" id="stats"></div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="row"><h2>Miner leaderboard</h2><span class="hint">Emissions split: miners 41% · validators 41% · owner 18%</span></div>
+      <div style="overflow:auto"><table id="table"></table></div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h2>Alpha price path (dTAO-style AMM)</h2>
+      <p class="hint">Staking demand follows mechanism health. Price = TAO reserve ÷ alpha reserve in a constant-product pool.</p>
+      <canvas id="chart" width="900" height="260"></canvas>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h2>Mechanism health check</h2>
+      <div id="flags"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  TaoBlueprint is an off-chain design and simulation tool. It does not connect a wallet, submit weights, or claim to reproduce Yuma Consensus exactly;
+  it models the design trade-offs a subnet builder must decide before testnet. Scoring engine also available as <code>python3 mechanism.py</code>.
+</footer>
+
+<script>
+const TRAITS = [
+  ["quality","Answer quality",45],
+  ["grounding","Grounding / proof",25],
+  ["latency","Speed",15],
+  ["uptime","Uptime",10],
+  ["cost","Low cost",5],
+];
+const NAMES = ["NovaMiner","QuietGPU","AtlasNode","EchoWorks","SignalFox","DeepRelay","OrbitAI","KernelCat","VectorBee","NorthStar","PixelForge","DeltaLoop"];
+let miners = [];
+
+function seededRand(seed){ let s = seed % 2147483647; if(s<=0) s+=2147483646; return ()=> (s = s*16807 % 2147483647) / 2147483647; }
+
+function makeMiners(seed){
+  const rnd = seededRand(seed);
+  miners = NAMES.map((name,i)=>{
+    const skill = 0.35 + rnd()*0.6;
+    return {
+      uid:i, name,
+      quality: clamp(skill + (rnd()-0.5)*0.18),
+      grounding: clamp(skill*0.9 + rnd()*0.25),
+      latency: clamp(0.3 + rnd()*0.65),
+      uptime: clamp(0.55 + rnd()*0.45),
+      cost: clamp(0.25 + rnd()*0.7),
+      copycat: i===7,        // one miner mirrors the leader
+      lazy: i===10,          // one miner returns cheap, thin work
+    };
+  });
+  // copycat copies the strongest miner's visible traits, but cannot copy proof
+  const leader = [...miners].sort((a,b)=>b.quality-a.quality)[0];
+  const copy = miners.find(m=>m.copycat);
+  copy.quality = leader.quality; copy.latency = leader.latency; copy.grounding = 0.18;
+  const lazy = miners.find(m=>m.lazy);
+  lazy.quality = 0.28; lazy.grounding = 0.15; lazy.cost = 0.98; lazy.latency = 0.95;
+}
+function clamp(v){ return Math.max(0, Math.min(1, v)); }
+
+function weights(){
+  const raw = {};
+  let total = 0;
+  for(const [key] of TRAITS){ raw[key] = Number(document.getElementById("w-"+key).value); total += raw[key]; }
+  if(total<=0){ for(const [key] of TRAITS) raw[key]=1/TRAITS.length; return raw; }
+  for(const key in raw) raw[key]/=total;
+  return raw;
+}
+
+function score(miner, w){
+  return TRAITS.reduce((sum,[key])=> sum + miner[key]*w[key], 0);
+}
+
+// Consensus-style clipping: validator views that stray far from the stake-weighted
+// median are clipped, so one outlier validator cannot redirect emissions.
+function consensusScores(w, disagreement, rnd){
+  const base = miners.map(m=>score(m,w));
+  const validators = 7;
+  const views = [];
+  for(let v=0; v<validators; v++){
+    const outlier = v===validators-1;
+    views.push(base.map((s,i)=>{
+      let view = s + (rnd()-0.5)*disagreement*0.35;
+      if(outlier && i===3) view += 0.55;          // rogue validator boosts a favorite
+      if(outlier && i!==3) view -= 0.12;
+      return clamp(view);
+    }));
+  }
+  return base.map((_,i)=>{
+    const col = views.map(v=>v[i]).sort((a,b)=>a-b);
+    const median = col[Math.floor(col.length/2)];
+    const clipped = col.map(v=> Math.max(median-0.15, Math.min(median+0.15, v)));
+    return clipped.reduce((a,b)=>a+b,0)/clipped.length;
+  });
+}
+
+function simulate(){
+  const w = weights();
+  const tempos = Math.max(1, Number(document.getElementById("tempos").value)||1);
+  const emission = Math.max(0, Number(document.getElementById("emission").value)||0);
+  const disagreement = clamp(Number(document.getElementById("disagreement").value)||0);
+  const rnd = seededRand(20261208);
+
+  const earnings = miners.map(()=>0);
+  let taoReserve = 1000, alphaReserve = 1000;
+  const prices = [taoReserve/alphaReserve];
+  let lastScores = miners.map(()=>0);
+
+  for(let t=0; t<tempos; t++){
+    const scores = consensusScores(w, disagreement, rnd);
+    lastScores = scores;
+    const totalScore = scores.reduce((a,b)=>a+b,0) || 1;
+    const minerPool = emission * 0.41;
+    scores.forEach((s,i)=> earnings[i] += minerPool * s/totalScore);
+
+    // dTAO-style demand: healthier, better-grounded fields attract stake
+    const health = scores.reduce((a,b)=>a+b,0)/scores.length;
+    const stakeIn = emission * (0.4 + health) * (0.85 + rnd()*0.3);
+    const k = taoReserve * alphaReserve;
+    taoReserve += stakeIn;
+    alphaReserve = k / taoReserve;
+    prices.push(taoReserve/alphaReserve);
+  }
+
+  const ranked = miners.map((m,i)=>({...m, score:lastScores[i], earned:earnings[i]}))
+                       .sort((a,b)=>b.earned-a.earned);
+  render(ranked, prices, w, tempos, emission);
+  return {ranked, prices, w};
+}
+
+function render(ranked, prices, w, tempos, emission){
+  const totalEarned = ranked.reduce((a,m)=>a+m.earned,0);
+  const topShare = totalEarned ? ranked[0].earned/totalEarned : 0;
+  const copy = ranked.find(m=>m.copycat), lazy = ranked.find(m=>m.lazy);
+  const health = Math.round(100 * clamp(
+    0.45*(1-topShare*2.2) + 0.3*(1-copy.earned/(totalEarned||1)*4) + 0.25*(w.grounding*2.2)
+  ));
+
+  document.getElementById("stats").innerHTML = [
+    ["Mechanism health", health+" / 100"],
+    ["Miner emissions", totalEarned.toFixed(2)+" TAO-eq"],
+    ["Top miner share", (topShare*100).toFixed(1)+"%"],
+    ["Alpha price", prices[prices.length-1].toFixed(3)+" TAO"],
+  ].map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`).join("");
+
+  const max = ranked[0].earned || 1;
+  document.getElementById("table").innerHTML =
+    "<tr><th>#</th><th>Miner</th><th>Score</th><th>Proof</th><th>Earned</th><th></th></tr>" +
+    ranked.map((m,i)=>`<tr>
+      <td>${i+1}</td>
+      <td>${m.name}${m.copycat?' <span title="Copycat">🪞</span>':''}${m.lazy?' <span title="Lazy">💤</span>':''}</td>
+      <td>${m.score.toFixed(3)}</td>
+      <td>${Math.round(m.grounding*100)}%</td>
+      <td>${m.earned.toFixed(2)}</td>
+      <td><div class="bar"><i style="width:${Math.round(m.earned/max*100)}%"></i></div></td>
+    </tr>`).join("");
+
+  const flags = [];
+  if(w.grounding < 0.15) flags.push(["bad","Grounding weight is under 15%. Copycat miners can win by mirroring visible output. Raise proof weight or add commit–reveal."]);
+  else flags.push(["good","Grounding is rewarded, so the copycat miner (🪞) cannot win on copied output alone."]);
+  if(w.cost + w.latency > 0.45) flags.push(["warn","Speed + low cost dominate. Lazy, thin answers (💤) become profitable. Add a quality floor before speed counts."]);
+  else flags.push(["good","Speed and cost cannot outvote quality, so lazy work stays unprofitable."]);
+  if(topShare > 0.22) flags.push(["warn","One miner takes over 22% of miner emissions. Consider score compression or a per-miner cap to keep the field competitive."]);
+  else flags.push(["good","Emissions stay spread across the field — no single miner captures the subnet."]);
+  flags.push(["good","Outlier-validator clipping is on: one rogue validator boosting a favorite cannot redirect the tempo."]);
+  document.getElementById("flags").innerHTML =
+    flags.map(([cls,msg])=>`<div class="flag ${cls}">${msg}</div>`).join("");
+
+  drawChart(prices);
+  window._last = {ranked, prices, weights:w, tempos, emission, health};
+}
+
+function drawChart(prices){
+  const c = document.getElementById("chart"), ctx = c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  const min = Math.min(...prices), max = Math.max(...prices), pad = (max-min)*0.15 || 0.1;
+  ctx.strokeStyle = "#22345a"; ctx.lineWidth = 1;
+  for(let i=1;i<4;i++){ const y=c.height*i/4; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(c.width,y); ctx.stroke(); }
+  ctx.strokeStyle = "#5eead4"; ctx.lineWidth = 3; ctx.beginPath();
+  prices.forEach((p,i)=>{
+    const x = i/(prices.length-1||1)*(c.width-40)+20;
+    const y = c.height-24 - (p-(min-pad))/((max+pad)-(min-pad))*(c.height-48);
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  });
+  ctx.stroke();
+  ctx.fillStyle = "#9db1d6"; ctx.font = "14px system-ui";
+  ctx.fillText("alpha / TAO  →  tempos", 20, 24);
+}
+
+function blueprint(){
+  const name = document.getElementById("name").value.trim() || "UntitledSubnet";
+  const commodity = document.getElementById("commodity").value;
+  const buyer = document.getElementById("buyer").value.trim();
+  const s = window._last || simulate();
+  return {
+    project: name,
+    track: "Developer Tools & Infrastructure",
+    commodity, buyer,
+    minerTask: `Produce ${commodity} on validator request, with proof attached.`,
+    validatorScoring: s.weights,
+    emissionSplit: {miners:0.41, validators:0.41, owner:0.18},
+    antiGaming: ["grounding/proof weight","outlier-validator clipping","quality floor before speed or cost counts"],
+    simulation: {tempos:s.tempos, emissionPerTempo:s.emission, health:s.health,
+      leaderboard:s.ranked.map(m=>({miner:m.name, score:+m.score.toFixed(4), earned:+m.earned.toFixed(4)}))},
+    nextSteps: ["Port scoring to validator code","Deploy on Bittensor testnet","Recruit 3 design-partner buyers","Publish weight-setting audit log"]
+  };
+}
+
+function download(filename, text, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text],{type}));
+  a.download = filename; a.click(); URL.revokeObjectURL(a.href);
+}
+
+document.getElementById("sliders").innerHTML = TRAITS.map(([key,label,val])=>`
+  <label class="row"><span>${label}</span><span class="val" id="v-${key}">${val}</span></label>
+  <input type="range" id="w-${key}" min="0" max="100" value="${val}">`).join("");
+
+for(const [key] of TRAITS){
+  document.getElementById("w-"+key).addEventListener("input", e=>{
+    document.getElementById("v-"+key).textContent = e.target.value; simulate();
+  });
+}
+document.getElementById("run").addEventListener("click", simulate);
+document.getElementById("shuffle").addEventListener("click", ()=>{ makeMiners(Date.now()%100000); simulate(); });
+document.getElementById("exportJson").addEventListener("click", ()=>{
+  const b = blueprint(); download(b.project+"-blueprint.json", JSON.stringify(b,null,2), "application/json");
+});
+document.getElementById("exportMd").addEventListener("click", ()=>{
+  const b = blueprint();
+  const md = `# ${b.project}\n\n**Track:** ${b.track}\n\n**Commodity:** ${b.commodity}\n\n**Buyer:** ${b.buyer}\n\n`+
+    `## Miner task\n${b.minerTask}\n\n## Validator scoring\n`+
+    Object.entries(b.validatorScoring).map(([k,v])=>`- ${k}: ${(v*100).toFixed(1)}%`).join("\n")+
+    `\n\n## Anti-gaming\n`+b.antiGaming.map(x=>"- "+x).join("\n")+
+    `\n\n## Simulation\nHealth ${b.simulation.health}/100 over ${b.simulation.tempos} tempos.\n\n## Next steps\n`+
+    b.nextSteps.map(x=>"- "+x).join("\n")+"\n";
+  download(b.project+"-pitch.md", md, "text/markdown");
+});
+
+makeMiners(42);
+simulate();
+</script>
+</body>
+</html>
